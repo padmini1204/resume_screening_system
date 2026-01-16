@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Resume Screening System</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            font-family: Arial;
+            margin: 40px;
+            background: #f5f7fa;
+        }
+        h2 {
+            text-align: center;
+        }
+        .box {
+            max-width: 1000px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        .skill {
+            display: inline-block;
+            padding: 6px 10px;
+            margin: 4px;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        .matched {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .missing {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            text-align: center;
+        }
+        th {
+            background: #f0f0f0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <h2>AI Resume Screening & Ranking System</h2>
+
+    <form method="POST" enctype="multipart/form-data">
+        <p><b>Select Multiple Resume PDFs:</b></p>
+        <input type="file" name="resumes" multiple required><br><br>
+
+        <p><b>Paste Job Description:</b></p>
+        <textarea name="jd" rows="8" cols="90" required></textarea><br><br>
+
+        <button type="submit">Analyze</button>
+    </form>
+
+    {% if results %}
+    <hr>
+
+    <h3>📊 Resume Score Chart</h3>
+    <canvas id="scoreChart" height="120"></canvas>
+
+    <script>
+        const labels = [
+            {% for r in results %}
+                "{{ r.name }}",
+            {% endfor %}
+        ];
+
+        const scores = [
+            {% for r in results %}
+                {{ r.score }},
+            {% endfor %}
+        ];
+
+        const ctx = document.getElementById('scoreChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Resume Match Score (%)',
+                    data: scores,
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100
+                    }
+                }
+            }
+        });
+    </script>
+
+    <hr>
+    <h3>🏆 Ranking Results</h3>
+
+    <table>
+        <tr>
+            <th>Rank</th>
+            <th>Resume</th>
+            <th>Score</th>
+            <th>Matched Skills</th>
+            <th>Missing Skills</th>
+        </tr>
+
+        {% for r in results %}
+        <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ r.name }}</td>
+            <td>{{ r.score }} %</td>
+            <td>
+                {% for s in r.matched %}
+                    <span class="skill matched">{{ s }}</span>
+                {% endfor %}
+            </td>
+            <td>
+                {% for s in r.missing %}
+                    <span class="skill missing">{{ s }}</span>
+                {% endfor %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    {% endif %}
+</div>
+
+</body>
+</html>
